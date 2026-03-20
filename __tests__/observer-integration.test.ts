@@ -53,12 +53,13 @@ function makeMsg(overrides: Partial<InboundMessage> = {}): InboundMessage {
 describe('Observer Mode Integration', () => {
   it('buffers non-trigger messages, flushes on trigger with <context> block', async () => {
     const state = makeDeps()
-    // Set up observer mode group
+    // Set up observer mode group + allow the trigger sender
     state.access.groups['C123'] = {
       enabled: true,
       requireMention: true,
       mode: 'observer',
     }
+    state.access.dms.allowlist = ['U456']
 
     const handleInbound = createHandleInbound(state)
 
@@ -102,6 +103,7 @@ describe('Observer Mode Integration', () => {
       requireMention: true,
       mode: 'observer',
     }
+    state.access.dms.allowlist = ['U456']
 
     const handleInbound = createHandleInbound(state)
 
@@ -206,6 +208,38 @@ describe('Observer Mode Integration', () => {
     expect(remaining.length).toBe(0)
   })
 
+  it('non-allowed sender mention is buffered, not forwarded', async () => {
+    const state = makeDeps()
+    state.access.groups['C123'] = {
+      enabled: true,
+      requireMention: true,
+      mode: 'observer',
+    }
+    state.access.dms.allowlist = ['U456'] // U999 is NOT allowed
+
+    const handleInbound = createHandleInbound(state)
+
+    // Non-allowed sender mentions bot — should be buffered, not trigger
+    await handleInbound(makeMsg({
+      text: 'hey bot',
+      userId: 'U999',
+      mentionedUserIds: ['BOT_ID'],
+    }))
+    expect(state.notifications.length).toBe(0)
+
+    // Allowed sender mentions bot — should trigger with U999's message as context
+    const triggerMsgId = `trigger_${Date.now()}`
+    await handleInbound(makeMsg({
+      text: 'bot what do you think?',
+      userId: 'U456',
+      messageId: triggerMsgId,
+      mentionedUserIds: ['BOT_ID'],
+    }))
+    expect(state.notifications.length).toBe(1)
+    expect(state.notifications[0].content).toContain('hey bot')
+    expect(state.notifications[0].content).toContain('<context')
+  })
+
   it('filtered mode: drops non-mention, forwards mention immediately', async () => {
     const state = makeDeps()
     // Default filtered mode (no mode specified = 'filtered' behavior)
@@ -214,6 +248,7 @@ describe('Observer Mode Integration', () => {
       requireMention: true,
       // mode not set = filtered
     }
+    state.access.dms.allowlist = ['U456']
 
     const handleInbound = createHandleInbound(state)
 

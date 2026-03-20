@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "description": "LINE Messaging API channel plugin for Claude Code",
   "scripts": {
-    "start": "bun server.ts",
+    "start": "bun install --no-summary && bun server.ts",
     "setup": "bun install --no-summary",
     "test": "bun test"
   },

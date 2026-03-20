@@ -25,7 +25,8 @@ Under **Messaging API** settings:
 **2. Install the plugin**
 
 ```
-/plugin install claude-code-channel-line@leepoweii
+/plugin marketplace add leepoweii/raise-a-bull
+/plugin install line@raise-a-bull
 ```
 
 **3. Configure credentials**
@@ -39,7 +40,7 @@ This writes `LINE_CHANNEL_SECRET` and `LINE_CHANNEL_ACCESS_TOKEN` to `~/.claude/
 **4. Start with channels enabled**
 
 ```bash
-claude --dangerously-load-development-channels plugin:claude-code-channel-line@leepoweii
+claude --dangerously-load-development-channels plugin:line@raise-a-bull
 ```
 
 The plugin will:
@@ -64,7 +65,7 @@ You're connected! Messages from LINE now flow into your Claude Code session.
 
 | Setup | Command |
 |-------|---------|
-| Auto-tunnel (zero config) | `claude --dangerously-load-development-channels plugin:claude-code-channel-line@leepoweii` |
+| Auto-tunnel (zero config) | `claude --dangerously-load-development-channels plugin:line@raise-a-bull` |
 | Named tunnel (own domain) | `LINE_TUNNEL_URL=https://bot.example.com claude ...` |
 | No tunnel (port exposed) | `LINE_NO_TUNNEL=1 LINE_PORT=8000 claude ...` |
 

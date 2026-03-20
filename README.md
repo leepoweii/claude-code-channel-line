@@ -11,8 +11,6 @@ LINE Messaging API channel plugin for Claude Code — send and receive messages 
 
 ## Quick Setup
 
-> Default pairing flow for a single-user DM bot. See [ACCESS.md](./ACCESS.md) for groups and multi-user setups.
-
 **1. Create a LINE Messaging API channel**
 
 Go to the [LINE Developer Console](https://developers.line.biz/console/) and create a new **Messaging API** channel.
@@ -25,8 +23,8 @@ Under **Messaging API** settings:
 **2. Install the plugin**
 
 ```
-/plugin marketplace add leepoweii/raise-a-bull
-/plugin install line@raise-a-bull
+/plugin marketplace add leepoweii/leepoweii
+/plugin install line@leepoweii
 ```
 
 **3. Configure credentials**
@@ -40,7 +38,7 @@ This writes `LINE_CHANNEL_SECRET` and `LINE_CHANNEL_ACCESS_TOKEN` to `~/.claude/
 **4. Start with channels enabled**
 
 ```bash
-claude --dangerously-load-development-channels plugin:line@raise-a-bull
+claude --dangerously-load-development-channels plugin:line@leepoweii
 ```
 
 The plugin will:
@@ -59,29 +57,106 @@ Message your bot on LINE. It replies with a pairing code. Approve it in Claude C
 /line:access pair <code>
 ```
 
+Then lock down access so only your account can send messages:
+
+```
+/line:access list
+```
+
 You're connected! Messages from LINE now flow into your Claude Code session.
 
-## Tunnel Options
+## Access Control
 
-| Setup | Command |
-|-------|---------|
-| Auto-tunnel (zero config) | `claude --dangerously-load-development-channels plugin:line@raise-a-bull` |
-| Named tunnel (own domain) | `LINE_TUNNEL_URL=https://bot.example.com claude ...` |
-| No tunnel (port exposed) | `LINE_NO_TUNNEL=1 LINE_PORT=8000 claude ...` |
+The plugin uses a sender allowlist to prevent unauthorized access and prompt injection. Only users you've explicitly approved can interact with Claude.
+
+### How the Allowlist Works
+
+| Context | Who can trigger Claude | How to add |
+|---------|----------------------|------------|
+| **DMs** | Users in `dms.allowlist` | Pairing or `/line:access allow U...` |
+| **Groups** | Only DM-allowlisted users | Same — add the user to DM allowlist |
+| **Groups (non-allowed)** | Cannot trigger | Their messages are buffered as context in observer mode, but never trigger a response |
+
+### Managing the Allowlist
+
+**Add a user via pairing (recommended for first-time setup):**
+
+1. The user messages your bot on LINE
+2. Bot replies with a 6-character pairing code and their user ID
+3. In Claude Code, run:
+   ```
+   /line:access pair <code>
+   ```
+
+**Add a user directly (if you have their user ID):**
+
+```
+/line:access allow U1234abcd...
+```
+
+**Remove a user:**
+
+```
+/line:access deny U1234abcd...
+```
+
+**See current access state:**
+
+```
+/line:access list
+```
+
+This shows all allowlisted users, enabled groups, their settings, and pending pairing codes.
+
+### Configuration File
+
+Access state is stored in `~/.claude/channels/line/access.json`:
+
+```json
+{
+  "dms": {
+    "policy": "pairing",
+    "allowlist": ["U1234abcd...", "U5678efgh..."],
+    "pairing": {}
+  },
+  "groups": {
+    "C9876efgh...": {
+      "enabled": true,
+      "requireMention": true,
+      "mode": "observer",
+      "autoFlush": "forward"
+    }
+  }
+}
+```
+
+You can edit this file directly if needed. Changes are picked up on the next message.
 
 ## Group Chats
 
-Groups are opt-in. When the bot joins a group, it replies with the group ID. Enable it:
+Groups are opt-in. When the bot is added to a group it hasn't been enabled for, it replies with the group ID and instructions.
+
+**Enable a group:**
 
 ```
 /line:access allow C<GROUP_ID>
 ```
 
+**Disable a group:**
+
+```
+/line:access deny C<GROUP_ID>
+```
+
+### Security: Sender Gating in Groups
+
+In groups, only users in the DM allowlist can trigger Claude. Other group members' messages are visible as conversation context (in observer mode) but can never trigger a response. This prevents prompt injection from unknown group members.
+
 ### Group Modes
 
 **Filtered (default)** — Only messages that @mention the bot (or match a trigger prefix) are forwarded. Everything else is silently dropped.
 
-**Observer** — All messages are buffered in memory. When a trigger arrives (mention or prefix), Claude receives the full conversation context alongside the trigger in a single notification.
+**Observer** — All messages are buffered in memory. When an allowed user triggers (mention or prefix), Claude receives the full conversation context alongside the trigger in a single notification.
 
 ```
 /line:access set C<GROUP_ID> mode observer
@@ -95,6 +170,13 @@ Groups are opt-in. When the bot joins a group, it replies with the group ID. Ena
 | `triggerPrefix: "CC"` | Only messages starting with `CC` trigger (prefix is stripped) |
 | `requireMention: false` | All messages forwarded (observer mode = forward all) |
 
+Set trigger options:
+
+```
+/line:access set C<GROUP_ID> triggerPrefix CC
+/line:access set C<GROUP_ID> requireMention false
+```
+
 ### Auto-Flush (Observer Mode)
 
 When buffered messages expire (60-min TTL) or hit the 200-message cap:
@@ -104,15 +186,27 @@ When buffered messages expire (60-min TTL) or hit the 200-message cap:
 | `autoFlush: "forward"` (default) | Expired messages sent to Claude as background context |
 | `autoFlush: "discard"` | Expired messages silently dropped |
 
+```
+/line:access set C<GROUP_ID> autoFlush discard
+```
+
+## Tunnel Options
+
+| Setup | Command |
+|-------|---------|
+| Auto-tunnel (zero config) | `claude --dangerously-load-development-channels plugin:line@leepoweii` |
+| Named tunnel (own domain) | `LINE_TUNNEL_URL=https://bot.example.com claude ...` |
+| No tunnel (port exposed) | `LINE_NO_TUNNEL=1 LINE_PORT=8000 claude ...` |
+
 ## Commands
 
 | Command | Description |
 |---------|-------------|
 | `/line:configure token` | Set up LINE credentials |
 | `/line:access pair <CODE>` | Approve a pairing request |
-| `/line:access allow <ID>` | Add user or group to allowlist |
+| `/line:access allow <ID>` | Add user (`U...`) or group (`C...`) |
 | `/line:access deny <ID>` | Remove user or disable group |
-| `/line:access set <GROUP_ID> <field> <value>` | Set group config (mode, autoFlush, triggerPrefix, requireMention) |
+| `/line:access set <GROUP_ID> <field> <value>` | Set group config field |
 | `/line:access list` | Show current access state |
 
 ## Tools
@@ -140,7 +234,7 @@ Environment variables override the `.env` file at `~/.claude/channels/line/.env`
 
 ```bash
 bun install
-bun test           # 66 tests
+bun test           # 67 tests
 bunx tsc --noEmit  # type check
 ```
 

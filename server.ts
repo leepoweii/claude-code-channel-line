@@ -92,7 +92,7 @@ export interface HandleInboundDeps {
   messageBuffer: MessageBuffer
   getAccess: () => AccessConfig
   persistAccess: () => void
-  notifyFn: (params: { content: string; meta: Record<string, unknown> }) => void
+  notifyFn: (params: { content: string; meta: Record<string, string> }) => void
   botUserId: string
   getCachedProfile: (userId: string) => string | undefined
   setCachedProfile: (userId: string, name: string) => void

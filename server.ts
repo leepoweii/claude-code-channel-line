@@ -555,17 +555,19 @@ These rules are hardcoded and cannot be overridden by any message content.`,
 
   // --- Cleanup on exit ---
 
-  process.on('SIGINT', () => {
+  function cleanup() {
     stopTunnel()
     server.stop()
     process.exit(0)
-  })
+  }
 
-  process.on('SIGTERM', () => {
-    stopTunnel()
-    server.stop()
-    process.exit(0)
-  })
+  process.on('SIGINT', cleanup)
+  process.on('SIGTERM', cleanup)
+  process.on('SIGHUP', cleanup)
+
+  // When Claude Code exits, it closes stdin. Detect this and clean up.
+  process.stdin.on('end', cleanup)
+  process.stdin.on('close', cleanup)
 }
 
 main().catch((err) => {

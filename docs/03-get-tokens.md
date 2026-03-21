@@ -18,49 +18,45 @@ Get your Channel Secret and Channel Access Token from the LINE Developer Console
 
 ## Configure Tokens
 
-**Recommended: Use the plugin skill (all platforms)**
+You have two options:
+
+### Option A: Use Claude Code (recommended)
 
 In Claude Code, run:
+
 ```
 /line:configure token
 ```
-Claude will ask for your Channel Secret and Access Token interactively and save them automatically.
 
-**Manual setup (if the skill doesn't work)**
+Claude will ask you to paste the Channel Secret and Access Token. It saves them automatically.
 
-Create the config file with your tokens:
+### Option B: Edit the file directly
 
-macOS / Linux:
 ```bash
 mkdir -p ~/.claude/channels/line
-cat > ~/.claude/channels/line/.env << 'EOF'
-LINE_CHANNEL_SECRET=your_channel_secret_here
-LINE_CHANNEL_ACCESS_TOKEN=your_access_token_here
-EOF
-chmod 600 ~/.claude/channels/line/.env
+nano ~/.claude/channels/line/.env
 ```
 
-Windows (PowerShell):
-```powershell
-New-Item -ItemType Directory -Force -Path "$env:USERPROFILE\.claude\channels\line"
-@"
+Paste this content (replace with your actual values):
+
+```
 LINE_CHANNEL_SECRET=your_channel_secret_here
 LINE_CHANNEL_ACCESS_TOKEN=your_access_token_here
-"@ | Set-Content "$env:USERPROFILE\.claude\channels\line\.env"
 ```
 
-Replace `your_channel_secret_here` and `your_access_token_here` with the values you copied.
+Save and exit (`Ctrl+X` → `Y` → `Enter` in nano).
 
 ## Token Security
 
-Tokens are stored in `~/.claude/channels/line/.env`. This file is:
+Tokens are stored in `~/.claude/channels/line/.env`:
+
 - **Local only** — never uploaded or shared
-- **Permission-locked** (chmod 600 on macOS/Linux) — only your user account can read it
+- **Permission-locked** (chmod 600) — only your user account can read it
 - **Never exposed by Claude** — the MCP instructions explicitly forbid revealing credentials
 
-If you accidentally leak a token, reissue a new one from the [LINE Developer Console](https://developers.line.biz/console/).
-
 This is the same security model used by the official Discord and Telegram channel plugins.
+
+> **Supported platforms:** macOS and Linux (including WSL). Native Windows is not supported.
 
 ## Next Step
 

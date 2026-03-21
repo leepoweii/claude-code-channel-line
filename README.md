@@ -15,6 +15,8 @@ LINE Messaging API channel plugin for Claude Code — send and receive messages 
 
 ## Prerequisites
 
+> **Supported platforms:** macOS and Linux (including WSL on Windows). Native Windows is not supported.
+
 Install these before setting up the plugin:
 
 ```bash

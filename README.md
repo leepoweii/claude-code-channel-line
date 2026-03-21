@@ -39,13 +39,13 @@ You also need a **LINE Messaging API channel**. See step 1 below.
 
 **1. Create a LINE bot and get tokens**
 
-Follow these 3 guides (with screenshots):
+Follow these guides if you need help (screenshot walkthroughs):
 
-1. [Create LINE Official Account](./docs/01-create-account.md) — create the bot
-2. [Enable Messaging API](./docs/02-enable-messaging-api.md) — activate the API + disable auto-replies
-3. [Get Tokens](./docs/03-get-tokens.md) — copy Channel Secret and Channel Access Token
+1. [Create LINE Official Account](https://app.tango.us/app/workflow/Create-LINE-Official-Account-bcb29bafb4394e529219413673e59061)
+2. [Enable Messaging API](https://app.tango.us/app/workflow/Enable-Messaging-API-in-LINE-Official-Account-Manager-94cf2b025ff8475094caae548be28c54)
+3. [Get Channel Secret + Access Token](https://app.tango.us/app/workflow/Get-LINE-Bot-credentials-ce7105c4ecb845b9b43b37e690c3e2ee)
 
-After completing these, you'll have two values ready to paste into Claude Code.
+You need two values: **Channel Secret** and **Channel Access Token**.
 
 **2. Install the plugin**
 

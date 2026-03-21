@@ -261,6 +261,13 @@ When buffered messages expire (60-min TTL) or hit the 200-message cap:
 
 Environment variables override the `.env` file at `~/.claude/channels/line/.env`.
 
+## Known Limitations
+
+- **Text messages only** — images, stickers, video, audio, and file attachments are received but forwarded as text descriptions (e.g., `(image)`, `(sticker)`). Claude cannot view or download media content.
+- **No message history** — LINE's Bot API has no history/search endpoint. Claude only sees messages as they arrive while the session is open.
+- **Single session** — one LINE bot connects to one Claude Code session. For multi-session setups, use separate LINE bots or a custom router.
+- **macOS and Linux only** — native Windows is not supported. Use WSL on Windows.
+
 ## Development
 
 ```bash

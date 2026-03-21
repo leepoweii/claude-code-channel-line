@@ -2,25 +2,52 @@
 
 LINE Messaging API channel plugin for Claude Code — send and receive messages via LINE DMs and group chats with built-in access control, observer mode, and auto-tunnel.
 
+## Agent-Guided Setup
+
+> **New to this?** Just paste this to your Claude Code session and let it guide you:
+>
+> ```
+> Help me install the LINE channel plugin from https://github.com/leepoweii/claude-code-channel-line
+> Read the README and walk me through each step. Check if I have the prerequisites installed, help me create the LINE bot, and set everything up.
+> ```
+>
+> Claude will check your system, install missing tools, and walk you through the full setup interactively.
+
 ## Prerequisites
 
-- [Claude Code](https://docs.anthropic.com/en/docs/claude-code) v2.1.80+, authenticated with claude.ai
-- [Bun](https://bun.sh) runtime (`bun --version`)
-- [cloudflared](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) for auto-tunnel (install: `brew install cloudflared`)
-- A LINE Messaging API channel ([LINE Developer Console](https://developers.line.biz/console/))
+Install these before setting up the plugin:
+
+```bash
+# Claude Code (requires Node.js 18+)
+npm i -g @anthropic-ai/claude-code
+
+# Bun runtime
+curl -fsSL https://bun.sh/install | bash
+
+# cloudflared (for auto-tunnel)
+# macOS:
+brew install cloudflared
+# Linux:
+curl -fsSL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o /usr/local/bin/cloudflared && chmod +x /usr/local/bin/cloudflared
+```
+
+You also need a **LINE Messaging API channel**. See step 1 below.
 
 ## Quick Setup
 
 **1. Create a LINE Messaging API channel**
 
-Go to the [LINE Developer Console](https://developers.line.biz/console/) and create a new **Messaging API** channel.
+Go to the [LINE Developer Console](https://developers.line.biz/console/):
 
-Under **Messaging API** settings:
-- Copy the **Channel secret**
-- Issue a **Channel access token** (long-lived)
-- Disable **Auto-reply messages** and **Greeting messages** (Claude handles these)
+1. Create a new **Provider** (or use an existing one)
+2. Create a new **Messaging API** channel
+3. Under **Basic settings** — copy the **Channel secret**
+4. Under **Messaging API** — issue a **Channel access token** (long-lived) and copy it
+5. Under **Messaging API** — disable **Auto-reply messages** and **Greeting messages**
 
 **2. Install the plugin**
+
+In Claude Code, run:
 
 ```
 /plugin marketplace add leepoweii/leepoweii
@@ -29,13 +56,19 @@ Under **Messaging API** settings:
 
 **3. Configure credentials**
 
+In Claude Code, run:
+
 ```
 /line:configure token
 ```
 
-This writes `LINE_CHANNEL_SECRET` and `LINE_CHANNEL_ACCESS_TOKEN` to `~/.claude/channels/line/.env`.
+Claude will ask for your Channel Secret and Channel Access Token. Paste them in.
+
+This saves credentials to `~/.claude/channels/line/.env`.
 
 **4. Start with channels enabled**
+
+Exit Claude Code and restart with the channel flag:
 
 ```bash
 claude --dangerously-load-development-channels plugin:line@leepoweii
@@ -51,16 +84,12 @@ The plugin will:
 
 **5. Pair your account**
 
-Message your bot on LINE. It replies with a pairing code. Approve it in Claude Code:
+Open LINE and message your bot. It replies with a pairing code and your user ID.
+
+Back in Claude Code, approve it:
 
 ```
 /line:access pair <code>
-```
-
-Then lock down access so only your account can send messages:
-
-```
-/line:access list
 ```
 
 You're connected! Messages from LINE now flow into your Claude Code session.

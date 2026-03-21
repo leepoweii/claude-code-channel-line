@@ -75,8 +75,12 @@ function formatTimestamp(iso: string): string {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
 }
 
+function escapeXml(s: string): string {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+}
+
 export function formatContextBlock(chatId: string, msgs: BufferedMessage[], autoFlushed: boolean): string {
-  const lines = msgs.map((m) => `[${formatTimestamp(m.timestamp)}] ${m.displayName}: ${m.text}`)
+  const lines = msgs.map((m) => `[${formatTimestamp(m.timestamp)}] ${escapeXml(m.displayName)}: ${escapeXml(m.text)}`)
   const attrs = autoFlushed
     ? `chat_id="${chatId}" mode="observer" unread_count="${msgs.length}" auto_flushed="true"`
     : `chat_id="${chatId}" mode="observer" unread_count="${msgs.length}"`

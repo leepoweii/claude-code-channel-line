@@ -40,7 +40,7 @@ export function loadAccess(path: string): AccessConfig {
 }
 
 export function saveAccess(path: string, config: AccessConfig): void {
-  writeFileSync(path, JSON.stringify(config, null, 2))
+  writeFileSync(path, JSON.stringify(config, null, 2), { mode: 0o600 })
 }
 
 export function isUserAllowed(config: AccessConfig, userId: string): boolean {

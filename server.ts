@@ -11,7 +11,6 @@ import {
   isAllowedChat,
   isGroupEnabled,
   createPairingCode,
-  approvePairing,
   addToAllowlist,
   removeFromAllowlist,
   shouldForwardGroupMessage,

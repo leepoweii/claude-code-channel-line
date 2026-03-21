@@ -1,8 +1,6 @@
 {
   "name": "line",
   "description": "LINE Messaging API channel plugin for Claude Code — DMs, group chats, observer mode, access control, auto-tunnel",
-  "author": {
-    "name": "pwlee"
-  },
-  "version": "0.2.0"
+  "version": "0.2.0",
+  "keywords": ["line", "messaging", "channel", "mcp"]
 }

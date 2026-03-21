@@ -142,7 +142,8 @@ export class LineClient {
 export function extractIds(event: WebhookEvent): { chatId: string; userId: string } | null {
   const source = event.source
   if (!source) return null
-  const userId = source.userId || 'unknown'
+  const userId = source.userId
+  if (!userId) return null
   switch (source.type) {
     case 'user':
       return { chatId: userId, userId }
@@ -208,8 +209,8 @@ export function startHttpServer(
       }
       if (url.pathname === '/webhook' && req.method === 'POST') {
         const body = await req.text()
-        const signature = req.headers.get('x-line-signature') || ''
-        if (!validateSignature(body, config.channelSecret, signature)) {
+        const signature = req.headers.get('x-line-signature')
+        if (!signature || !validateSignature(body, config.channelSecret, signature)) {
           return new Response('OK', { status: 200 })
         }
         try {

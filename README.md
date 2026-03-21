@@ -4,11 +4,24 @@ LINE Messaging API channel plugin for Claude Code — send and receive messages 
 
 ## Agent-Guided Setup
 
-> **New to this?** Just paste this to your Claude Code session and let it guide you:
+> **New to this?** Just paste this to your Claude Code session and let Claude guide you:
 >
 > ```
 > Help me install the LINE channel plugin from https://github.com/leepoweii/claude-code-channel-line
-> Read the README and walk me through each step. Check if I have the prerequisites installed, help me create the LINE bot, and set everything up.
+> Read the README and walk me through each step.
+>
+> First, check if I have the prerequisites (Bun, cloudflared). Install anything missing.
+>
+> Then, help me create a LINE bot. If I don't have a LINE Developer account yet, walk me through these 3 guides (give me the links and open them for me):
+> 1. Create LINE Official Account: https://app.tango.us/app/workflow/Create-LINE-Official-Account-bcb29bafb4394e529219413673e59061
+> 2. Enable Messaging API: https://app.tango.us/app/workflow/Enable-Messaging-API-in-LINE-Official-Account-Manager-94cf2b025ff8475094caae548be28c54
+> 3. Get tokens: https://app.tango.us/app/workflow/Get-LINE-Bot-credentials-ce7105c4ecb845b9b43b37e690c3e2ee
+>
+> Key LINE URLs I'll need:
+> - LINE Official Account Manager: https://manager.line.biz/
+> - LINE Developer Console: https://developers.line.biz/console/
+>
+> After I have my Channel Secret and Channel Access Token, help me install the plugin, configure credentials, and start the channel.
 > ```
 >
 > Claude will check your system, install missing tools, and walk you through the full setup interactively.

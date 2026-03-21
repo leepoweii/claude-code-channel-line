@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync, existsSync } from 'fs'
+import { readFileSync, writeFileSync, existsSync, renameSync } from 'fs'
 import { randomBytes } from 'crypto'
 
 export interface GroupConfig {
@@ -33,14 +33,22 @@ export function defaultAccess(): AccessConfig {
 export function loadAccess(path: string): AccessConfig {
   if (!existsSync(path)) return defaultAccess()
   try {
-    return JSON.parse(readFileSync(path, 'utf-8'))
+    const parsed = JSON.parse(readFileSync(path, 'utf-8'))
+    // Basic shape validation
+    if (!parsed || typeof parsed !== 'object') return defaultAccess()
+    if (!parsed.dms || !Array.isArray(parsed.dms.allowlist)) return defaultAccess()
+    if (typeof parsed.dms.pairing !== 'object') return defaultAccess()
+    if (typeof parsed.groups !== 'object') return defaultAccess()
+    return parsed as AccessConfig
   } catch {
     return defaultAccess()
   }
 }
 
 export function saveAccess(path: string, config: AccessConfig): void {
-  writeFileSync(path, JSON.stringify(config, null, 2), { mode: 0o600 })
+  const tmp = path + '.tmp'
+  writeFileSync(tmp, JSON.stringify(config, null, 2), { mode: 0o600 })
+  renameSync(tmp, path)
 }
 
 export function isUserAllowed(config: AccessConfig, userId: string): boolean {
@@ -59,7 +67,17 @@ export function getGroupConfig(config: AccessConfig, groupId: string): GroupConf
   return config.groups[groupId]
 }
 
+const MAX_PENDING_PER_USER = 3
+
 export function createPairingCode(config: AccessConfig, userId: string): string {
+  // Rate limit: cap pending codes per user
+  const existingCodes = Object.entries(config.dms.pairing)
+    .filter(([, entry]) => entry.user_id === userId && new Date(entry.expires) > new Date())
+  if (existingCodes.length >= MAX_PENDING_PER_USER) {
+    // Return the most recent existing code instead of creating a new one
+    return existingCodes[existingCodes.length - 1][0]
+  }
+
   const code = randomBytes(3).toString('hex')
   const expires = new Date(Date.now() + 60 * 60 * 1000).toISOString()
   config.dms.pairing[code] = { user_id: userId, expires }
@@ -73,7 +91,9 @@ export function approvePairing(config: AccessConfig, code: string): boolean {
     delete config.dms.pairing[code]
     return false
   }
-  config.dms.allowlist.push(entry.user_id)
+  if (!config.dms.allowlist.includes(entry.user_id)) {
+    config.dms.allowlist.push(entry.user_id)
+  }
   delete config.dms.pairing[code]
   return true
 }

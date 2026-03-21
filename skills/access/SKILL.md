@@ -1,6 +1,8 @@
 ---
 name: access
 description: Manage LINE channel access control — pair users, allow/deny, configure groups
+user-invocable: true
+allowed-tools: Read, Write, Bash(mkdir *), Bash(chmod *)
 ---
 
 All commands read and write `~/.claude/channels/line/access.json`. Read the file first, modify the JSON, then write it back.

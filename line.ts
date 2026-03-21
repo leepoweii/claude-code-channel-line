@@ -67,11 +67,13 @@ export class LineClient {
     this.tokenCache.set(messageId, chatId, replyToken)
   }
 
-  async showLoading(userId: string, seconds = 60): Promise<void> {
+  async showLoading(userId: string, isGroup: boolean, seconds = 60): Promise<void> {
+    // Loading animation only works in 1-on-1 DM chats; skip for groups/rooms
+    if (isGroup) return
     try {
       await this.client.showLoadingAnimation({ chatId: userId, loadingSeconds: seconds })
     } catch {
-      // Loading animation only works in 1-on-1 chats, silently ignore errors
+      // Silently ignore errors
     }
   }
 
@@ -148,9 +150,9 @@ export function extractIds(event: WebhookEvent): { chatId: string; userId: strin
     case 'user':
       return { chatId: userId, userId }
     case 'group':
-      return { chatId: source.groupId!, userId }
+      return source.groupId ? { chatId: source.groupId, userId } : null
     case 'room':
-      return { chatId: source.roomId!, userId }
+      return source.roomId ? { chatId: source.roomId, userId } : null
     default:
       return null
   }

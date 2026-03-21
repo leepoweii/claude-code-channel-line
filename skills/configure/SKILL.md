@@ -1,6 +1,8 @@
 ---
 name: configure
 description: Configure LINE channel plugin — set tokens, tunnel URL
+user-invocable: true
+allowed-tools: Read, Write, Bash(mkdir *), Bash(chmod *), Bash(cat *)
 ---
 
 ## Commands

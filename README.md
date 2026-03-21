@@ -21,7 +21,10 @@ LINE Messaging API channel plugin for Claude Code — send and receive messages 
 > - LINE Official Account Manager: https://manager.line.biz/
 > - LINE Developer Console: https://developers.line.biz/console/
 >
-> After I have my Channel Secret and Channel Access Token, help me install the plugin, configure credentials, and start the channel.
+> After I have my Channel Secret and Channel Access Token, help me:
+> 1. Install the plugin (`/plugin marketplace add` + `/plugin install`)
+> 2. Configure credentials (`/line:configure token`)
+> 3. Tell me the exact command to restart Claude Code with the channel enabled
 > ```
 >
 > Claude will check your system, install missing tools, and walk you through the full setup interactively.

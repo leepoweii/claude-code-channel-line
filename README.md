@@ -35,15 +35,15 @@ You also need a **LINE Messaging API channel**. See step 1 below.
 
 ## Quick Setup
 
-**1. Create a LINE Messaging API channel**
+**1. Create a LINE bot and get tokens**
 
-Go to the [LINE Developer Console](https://developers.line.biz/console/):
+Follow these 3 guides (with screenshots):
 
-1. Create a new **Provider** (or use an existing one)
-2. Create a new **Messaging API** channel
-3. Under **Basic settings** — copy the **Channel secret**
-4. Under **Messaging API** — issue a **Channel access token** (long-lived) and copy it
-5. Under **Messaging API** — disable **Auto-reply messages** and **Greeting messages**
+1. [Create LINE Official Account](./docs/01-create-account.md) — create the bot
+2. [Enable Messaging API](./docs/02-enable-messaging-api.md) — activate the API + disable auto-replies
+3. [Get Tokens](./docs/03-get-tokens.md) — copy Channel Secret and Channel Access Token
+
+After completing these, you'll have two values ready to paste into Claude Code.
 
 **2. Install the plugin**
 

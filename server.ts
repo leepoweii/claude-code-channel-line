@@ -82,14 +82,15 @@ function formatTimestamp(iso: string): string {
 }
 
 function escapeXml(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 }
 
 export function formatContextBlock(chatId: string, msgs: BufferedMessage[], autoFlushed: boolean): string {
   const lines = msgs.map((m) => `[${formatTimestamp(m.timestamp)}] ${escapeXml(m.displayName)}: ${escapeXml(m.text)}`)
+  const escapedId = escapeXml(chatId)
   const attrs = autoFlushed
-    ? `chat_id="${chatId}" mode="observer" unread_count="${msgs.length}" auto_flushed="true"`
-    : `chat_id="${chatId}" mode="observer" unread_count="${msgs.length}"`
+    ? `chat_id="${escapedId}" mode="observer" unread_count="${msgs.length}" auto_flushed="true"`
+    : `chat_id="${escapedId}" mode="observer" unread_count="${msgs.length}"`
   return `<context ${attrs}>\n${lines.join('\n')}\n</context>`
 }
 

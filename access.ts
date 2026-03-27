@@ -63,10 +63,6 @@ export function isGroupEnabled(config: AccessConfig, groupId: string): boolean {
   return config.groups[groupId]?.enabled === true
 }
 
-export function getGroupConfig(config: AccessConfig, groupId: string): GroupConfig | undefined {
-  return config.groups[groupId]
-}
-
 const MAX_PENDING_PER_USER = 3
 
 export function createPairingCode(config: AccessConfig, userId: string): string {
